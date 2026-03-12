@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>KAI – Knowledge & Assistance Interface</title>
+<style>
+body{margin:0;font-family:Arial, sans-serif;background:transparent;}
+#kai-widget{position:fixed;bottom:20px;right:20px;z-index:9999;}
+#kai-button{width:60px;height:60px;background:#8BB04B;border-radius:50%;
+display:flex;align-items:center;justify-content:center;color:white;font-size:26px;
+cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.25);}
+
+#kai-window{width:340px;background:white;border-radius:12px;
+box-shadow:0 12px 35px rgba(0,0,0,0.25);display:none;margin-bottom:10px;overflow:hidden;}
+
+#kai-header{background:#243b6b;color:white;padding:12px;font-weight:bold;}
+#kai-chat{height:230px;overflow-y:auto;background:#f5f7fb;padding:10px;font-size:13px;}
+.bot{background:white;padding:8px;border-radius:8px;margin-bottom:6px;}
+.user{background:#8BB04B;color:white;padding:8px;border-radius:8px;margin-bottom:6px;text-align:right;}
+
+#kai-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;}
+#kai-actions button{border:none;background:#eef2fb;padding:8px;border-radius:6px;font-size:12px;cursor:pointer;}
+#kai-actions button:hover{background:#8BB04B;color:white;}
+
+#kai-input{display:flex;border-top:1px solid #ddd;}
+#kai-input input{flex:1;border:none;padding:10px;font-size:13px;}
+#kai-input button{background:#8BB04B;border:none;color:white;padding:10px 14px;cursor:pointer;}
+
+#kai-suggestions{padding:6px 10px;font-size:12px;background:white;}
+.suggestion{cursor:pointer;padding:3px 0;}
+.suggestion:hover{color:#8BB04B;}
+
+.link{display:inline-block;margin-top:6px;background:#8BB04B;color:white;
+padding:5px 10px;border-radius:6px;font-size:12px;text-decoration:none;}
+</style>
+</head>
+
+<body>
+
+<div id="kai-widget">
+
+<div id="kai-window">
+
+<div id="kai-header">🤖 KAI – Knowledge & Assistance Interface</div>
+
+<div id="kai-chat">
+<div class="bot">
+Hello! I'm <b>KAI</b>.<br><br>
+I can help answer questions about the Flexisource Summer Outing including:
+<ul>
+<li>Transportation & shuttle schedule</li>
+<li>Parking information</li>
+<li>Activities and team building</li>
+<li>Food schedule</li>
+<li>Event policies</li>
+</ul>
+</div>
+</div>
+
+<div id="kai-actions">
+<button onclick="openLink('waiver')">Sign Waiver</button>
+<button onclick="openLink('contact')">Contact Info</button>
+<button onclick="openLink('team')">Team Building Survey</button>
+<button onclick="openLink('activities')">Summer Activities Sign‑Up</button>
+<button onclick="openLink('teamfeedback')">Team Building Feedback</button>
+<button onclick="openLink('eventfeedback')">Event Feedback</button>
+</div>
+
+<div id="kai-input">
+<input id="kai-text" placeholder="Ask KAI..." onkeyup="suggest()">
+<button onclick="send()">Send</button>
+</div>
+
+<div id="kai-suggestions"></div>
+
+</div>
+
+<div id="kai-button" onclick="toggleKAI()">🤖</div>
+
+</div>
+
+<script>
+
+function toggleKAI(){
+let w=document.getElementById("kai-window");
+w.style.display=(w.style.display==="block")?"none":"block";
+}
+
+setTimeout(function(){
+document.getElementById("kai-window").style.display="block";
+},2500);
+
+const links={
+waiver:"https://forms.gle/PfdpkFk9aXbmSZsa7",
+contact:"https://forms.gle/S3SwpXtUZVbk7EGz6",
+team:"https://forms.gle/NwCNYZLC1pMeUQb19",
+activities:"https://forms.gle/fzoudFVN2dEHSScN6",
+teamfeedback:"https://www.surveymonkey.com/r/7CWNQ7T",
+eventfeedback:"https://www.surveymonkey.com/r/7JKBVDD"
+};
+
+function openLink(type){
+window.open(links[type],"_blank");
+}
+
+const faq=[
+
+{keys:["when","date"],text:"The Summer Outing will take place on April 17–18, 2026."},
+
+{keys:["venue","location","resort"],text:"The event will be held at Bayandati Resort in Morong, Bataan."},
+
+{keys:["shuttle","bus","transport"],text:"The company shuttle departs Trafalgar Plaza at exactly 4:00 AM. Please arrive 15–20 minutes early."},
+
+{keys:["parking","car"],text:"Parking spaces at the venue are limited and will be reserved based on survey responses."},
+
+{keys:["food","meal","buffet"],text:"Buffet lunch and dinner will be provided on April 17 and breakfast will be served on April 18."},
+
+{keys:["raffle","prize"],text:"Only employees present during the event are eligible for the raffle draw."},
+
+{keys:["alcohol","drink"],text:"Alcohol may be consumed responsibly. Excessive drinking is not tolerated."},
+
+{keys:["team building"],text:"Team building activities will take place in the morning of April 17."},
+
+{keys:["room","accommodation"],text:"Room assignments will be arranged by HR."},
+
+{keys:["cancel","cancellation"],text:"Employees who cancel attendance without valid reason after confirming may be charged accommodation costs."},
+
+{keys:["next day","work"],text:"Employees are expected to report to work on the next business day unless leave is filed."},
+
+{keys:["waiver"],text:'You can sign the waiver here:<br><a class="link" href="https://forms.gle/PfdpkFk9aXbmSZsa7" target="_blank">Open Waiver Form</a>'}
+
+];
+
+function send(){
+
+let text=document.getElementById("kai-text").value.toLowerCase();
+if(!text) return;
+
+addUser(text);
+
+let response=null;
+
+faq.forEach(function(item){
+item.keys.forEach(function(k){
+if(text.includes(k)){response=item.text;}
+});
+});
+
+if(!response){
+response='I may not have that information yet. Please contact HR: <a class="link" href="mailto:hr@flexisourceitph.com">Email HR</a>';
+}
+
+addBot(response);
+
+document.getElementById("kai-text").value="";
+document.getElementById("kai-suggestions").innerHTML="";
+
+}
+
+function addUser(msg){
+let chat=document.getElementById("kai-chat");
+chat.innerHTML+='<div class="user">'+msg+'</div>';
+chat.scrollTop=chat.scrollHeight;
+}
+
+function addBot(msg){
+let chat=document.getElementById("kai-chat");
+chat.innerHTML+='<div class="bot">'+msg+'</div>';
+chat.scrollTop=chat.scrollHeight;
+}
+
+const suggestions=[
+"When is the outing?",
+"What time is the shuttle?",
+"Is there parking available?",
+"Where is the venue?",
+"Can I drink alcohol?",
+"Where do I sign the waiver?",
+"Do I need to report to work the next day?"
+];
+
+function suggest(){
+
+let input=document.getElementById("kai-text").value.toLowerCase();
+let box=document.getElementById("kai-suggestions");
+box.innerHTML="";
+
+if(input.length<2) return;
+
+suggestions.forEach(function(q){
+
+if(q.toLowerCase().includes(input)){
+box.innerHTML+='<div class="suggestion" onclick="selectSuggestion(\''+q+'\')">'+q+'</div>';
+}
+
+});
+
+}
+
+function selectSuggestion(q){
+document.getElementById("kai-text").value=q;
+document.getElementById("kai-suggestions").innerHTML="";
+send();
+}
+
+</script>
+
+</body>
+</html>
